@@ -1,10 +1,32 @@
 # StickyDesk
 
-Aplikasi sticky notes desktop (Java 25, JavaFX, SQLite, Maven).
+Aplikasi desktop untuk sticky notes, checklist, dan kalender.
 
-## Langkah awal
-1. Ganti `username` (folder, package, module-info.java, pom.xml) dengan akun GitHub Anda.
-2. Jalankan `mvn verify`.
-3. `mvn javafx:run` baru bisa dipakai setelah kelas `app/Launcher` dibuat.
+## Struktur proyek
 
-Dependensi untuk fase security, JSON, dan logging ditambahkan saat fasenya dikerjakan.
+- `src/frontend/` berisi HTML, CSS, JavaScript, dan Electron.
+- `src/backend/` berisi proyek Maven serta kerangka Java dan resources.
+- `docs/` berisi dokumentasi proyek.
+- `src/backend/target/` dihasilkan Maven saat build.
+
+## Menjalankan frontend
+
+Jalankan dari root proyek menggunakan PowerShell.
+
+```powershell
+Set-Location src/frontend
+npm install
+npm start
+```
+
+Frontend saat ini menggunakan localStorage untuk data demo.
+
+## Backend
+
+Konfigurasi Maven yang dipindahkan masih menggunakan JavaFX. Migrasi ke Spring Boot dan integrasi SQLite belum dilakukan.
+
+Setelah berada di root proyek, build Maven dapat dijalankan dengan
+
+```powershell
+mvn -f src/backend/pom.xml verify
+```
