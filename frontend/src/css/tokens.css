@@ -1,0 +1,63 @@
+/* ==========================================================================
+   StickyDesk Design Tokens
+   Minimalist, warm desktop productivity palette and spacing system
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #F5F3EF;
+  --bg-sidebar: #EDEBE6;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #FAF9F6;
+  --bg-hover: rgba(36, 35, 32, 0.055);
+  --bg-active: rgba(36, 35, 32, 0.09);
+
+  /* Sticky Note Pastel Colors */
+  --note-yellow: #FFF2AC;
+  --note-pink: #F7D9E2;
+  --note-blue: #D8E8FA;
+  --note-green: #DDF0D7;
+  --note-completed: #E4E2DC;
+
+  /* Typography & Ink */
+  --text-primary: #242320;
+  --text-secondary: #5C5952;
+  --text-muted: #88847B;
+  --text-on-dark: #F7F5F0;
+
+  /* Accent & Semantic Colors */
+  --accent-primary: #2C2B28;
+  --accent-primary-hover: #3F3D39;
+  --accent-danger: #B84A39;
+  --accent-danger-soft: rgba(184, 74, 57, 0.11);
+  --accent-event: #4D6A88;
+  --accent-event-soft: #EEF3F8;
+  --accent-today: #C96A42;
+
+  /* Subtle Dividers & Shadows */
+  --border-subtle: rgba(36, 35, 32, 0.08);
+  --border-medium: rgba(36, 35, 32, 0.14);
+  --shadow-note: 0 2px 8px rgba(36, 35, 32, 0.05), 0 1px 2px rgba(36, 35, 32, 0.04);
+  --shadow-note-hover: 0 10px 24px rgba(36, 35, 32, 0.09), 0 2px 6px rgba(36, 35, 32, 0.05);
+  --shadow-modal: 0 22px 48px rgba(24, 23, 20, 0.16), 0 4px 12px rgba(24, 23, 20, 0.08);
+  --shadow-popover: 0 8px 24px rgba(24, 23, 20, 0.1);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Layout Dimensions */
+  --sidebar-width: 248px;
+  --header-height: 64px;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}

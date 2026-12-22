@@ -1,0 +1,437 @@
+/* ==========================================================================
+   Notes Toolbar, Filter Pills, Sort Select & Sticky Note Grid
+   ========================================================================== */
+
+.notes-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.toolbar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Segmented Status Filter (All / Undone / Completed) */
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-sidebar);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  gap: 2px;
+}
+
+.segmented-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.segmented-btn:hover {
+  color: var(--text-primary);
+}
+
+.segmented-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(36, 35, 32, 0.08);
+}
+
+/* Color Filter Swatches */
+.color-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background-color: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.color-filter-all {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-secondary);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.color-filter-all:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+}
+
+.color-filter-all.is-active {
+  background-color: var(--accent-primary);
+  color: #FAF9F6;
+}
+
+.color-filter-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(36, 35, 32, 0.14);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  position: relative;
+}
+
+.color-filter-dot:hover {
+  transform: scale(1.12);
+}
+
+.color-filter-dot.is-active {
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 3.5px var(--accent-primary);
+  transform: scale(1.08);
+}
+
+/* Sort Select */
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.sort-select {
+  appearance: none;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 28px 6px 10px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-primary);
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235C5952' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  box-shadow: 0 1px 2px rgba(36, 35, 32, 0.04);
+}
+
+.sort-select:hover {
+  border-color: var(--border-medium);
+}
+
+/* Unified Sticky Note Grid */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* Sticky Note Card */
+.note-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 205px;
+  padding: 18px 18px 50px;
+  border-radius: var(--radius-lg);
+  background-color: var(--note-bg, var(--note-yellow));
+  color: var(--note-ink, var(--text-primary));
+  box-shadow: var(--shadow-note);
+  transition: transform var(--transition-base), box-shadow var(--transition-base), background-color var(--transition-base);
+  overflow: hidden;
+}
+
+.note-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-note-hover);
+}
+
+.note-card.is-completed {
+  background-color: var(--note-completed) !important;
+  color: #5C5952 !important;
+}
+
+.note-card.is-dark-ink {
+  --note-ink: #F7F5F0;
+  --note-muted: rgba(247, 245, 240, 0.72);
+  --note-surface: rgba(255, 255, 255, 0.14);
+}
+
+.note-card:not(.is-dark-ink) {
+  --note-ink: #242320;
+  --note-muted: rgba(36, 35, 32, 0.62);
+  --note-surface: rgba(36, 35, 32, 0.065);
+}
+
+.note-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.note-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  word-break: break-word;
+}
+
+.note-card.is-completed .note-card-title {
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+/* Subtle Electron Pop-out Window Trigger (Top Right on Hover) */
+.note-popout-btn {
+  opacity: 0;
+  pointer-events: none;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--note-muted);
+  transition: opacity var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.note-card:hover .note-popout-btn,
+.note-card:focus-within .note-popout-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.note-popout-btn:hover {
+  background-color: var(--note-surface);
+  color: var(--note-ink);
+}
+
+.note-popout-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Note Body (Text Only) */
+.note-card-body {
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  opacity: 0.9;
+  flex: 1;
+}
+
+.note-card.is-completed .note-card-body {
+  opacity: 0.72;
+}
+
+/* Note Checklist (To-Do List) */
+.note-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.note-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.note-check-toggle {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border-radius: 5px;
+  border: 1.6px solid currentColor;
+  opacity: 0.65;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), opacity var(--transition-fast), border-color var(--transition-fast);
+}
+
+.note-check-toggle:hover {
+  opacity: 1;
+}
+
+.note-check-item.is-done .note-check-toggle {
+  background-color: var(--note-ink);
+  border-color: var(--note-ink);
+  opacity: 0.85;
+  color: var(--note-bg, #F5F3EF);
+}
+
+.note-card.is-completed .note-check-item.is-done .note-check-toggle {
+  color: var(--note-completed);
+}
+
+.note-check-text {
+  word-break: break-word;
+  cursor: pointer;
+}
+
+.note-check-item.is-done .note-check-text {
+  text-decoration: line-through;
+  opacity: 0.62;
+}
+
+.note-checklist-more {
+  font-size: 12px;
+  color: var(--note-muted);
+  font-weight: 550;
+  padding-left: 25px;
+}
+
+/* Note Metadata Row (Deadline + Deleted/Completed Tag) */
+.note-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.note-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 550;
+  background-color: var(--note-surface);
+  color: var(--note-ink);
+}
+
+.note-badge svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.78;
+}
+
+.note-badge.is-overdue {
+  background-color: rgba(184, 74, 57, 0.14);
+  color: #8F2F21;
+}
+
+.note-card.is-completed .note-badge.is-overdue {
+  background-color: rgba(36, 35, 32, 0.08);
+  color: #5C5952;
+}
+
+/* Bottom Hover Action Bar (Strictly 3 Actions: Complete, Edit, Delete) */
+.note-actions-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(36, 35, 32, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.note-card.is-dark-ink .note-actions-bar {
+  background-color: rgba(24, 23, 20, 0.68);
+}
+
+.note-card:hover .note-actions-bar,
+.note-card:focus-within .note-actions-bar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.note-action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.note-card.is-dark-ink .note-action-btn {
+  color: #FAF9F6;
+}
+
+.note-action-btn:hover {
+  background-color: rgba(36, 35, 32, 0.09);
+}
+
+.note-card.is-dark-ink .note-action-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.note-action-btn.is-danger:hover {
+  background-color: rgba(184, 74, 57, 0.14);
+  color: var(--accent-danger);
+}
+
+.note-action-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  flex-shrink: 0;
+}
+
+/* Deleted Note Card Adjustments */
+.note-card.is-deleted {
+  opacity: 0.92;
+  background-color: #EAE7E1 !important;
+  color: var(--text-secondary) !important;
+}
+
+.note-card.is-deleted .note-actions-bar {
+  gap: 6px;
+}
+
+/* Touch devices where hover isn't available */
+@media (hover: none) {
+  .note-actions-bar,
+  .note-popout-btn {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}

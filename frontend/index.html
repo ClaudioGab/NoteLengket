@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StickyDesk — Desktop Sticky Notes, Tasks & Calendar</title>
+  <meta name="description" content="StickyDesk is a minimalist desktop productivity application for sticky notes, checklists, and calendar scheduling.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFF2AC'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23242320' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/css/tokens.css">
+  <link rel="stylesheet" href="src/css/base.css">
+  <link rel="stylesheet" href="src/css/sidebar.css">
+  <link rel="stylesheet" href="src/css/notes.css">
+  <link rel="stylesheet" href="src/css/modal.css">
+  <link rel="stylesheet" href="src/css/calendar.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path>
+              <path d="M15 3v4a2 2 0 0 0 2 2h4"></path>
+            </svg>
+          </div>
+          <span class="brand-name">StickyDesk</span>
+        </div>
+      </div>
+
+      <div class="sidebar-cta">
+        <button id="btn-new-note" type="button" class="btn btn-primary btn-new-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>New Note</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Notes Expandable Section -->
+        <div id="nav-notes-group" class="nav-group">
+          <div id="nav-notes-row" class="nav-item-row is-active">
+            <button id="nav-notes-btn" type="button" class="nav-main-btn" data-nav="notes-all">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                <path d="M8 9h8M8 13h6"></path>
+              </svg>
+              <span>Notes</span>
+              <span id="count-notes-all" class="nav-count" style="margin-left:auto;">0</span>
+            </button>
+            <button
+              id="nav-notes-toggle"
+              type="button"
+              class="nav-chevron-btn"
+              aria-label="Toggle Notes submenu"
+              aria-expanded="true"
+              aria-controls="nav-notes-sublist"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div id="nav-notes-sublist" class="nav-sublist">
+            <button id="nav-todo-btn" type="button" class="nav-sub-btn" data-nav="notes-todo">
+              <span class="nav-sub-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                </svg>
+                <span>To Do</span>
+              </span>
+              <span id="count-notes-todo" class="nav-count">0</span>
+            </button>
+
+            <button id="nav-completed-btn" type="button" class="nav-sub-btn" data-nav="notes-completed">
+              <span class="nav-sub-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                </svg>
+                <span>Completed</span>
+              </span>
+              <span id="count-notes-completed" class="nav-count">0</span>
+            </button>
+
+            <button id="nav-deleted-btn" type="button" class="nav-sub-btn" data-nav="deleted">
+              <span class="nav-sub-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"></path>
+                  <path d="M8 6V4h8v2"></path>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                </svg>
+                <span>Deleted</span>
+              </span>
+              <span id="count-notes-deleted" class="nav-count">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-divider" role="separator"></div>
+
+        <!-- Calendar Main Navigation Item -->
+        <div id="nav-calendar-row" class="nav-item-row">
+          <button id="nav-calendar-btn" type="button" class="nav-main-btn" data-nav="calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+              <path d="M16 2v4M8 2v4M3 10h18"></path>
+            </svg>
+            <span>Calendar</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="desktop-status-card" title="Electron IPC integration status">
+          <div class="status-indicator">
+            <span id="electron-status-dot" class="status-dot is-browser"></span>
+            <span id="electron-status-text">IPC Ready (Web)</span>
+          </div>
+          <a href="floating-note.html" target="_blank" rel="noopener" class="status-link" title="Inspect standalone Electron floating note template">
+            Float UI ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <header class="workspace-header">
+        <div class="workspace-title-group">
+          <button id="mobile-menu-btn" type="button" class="mobile-menu-btn" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+          <h1 id="workspace-title" class="workspace-title">Notes</h1>
+          <span id="workspace-subtitle" class="workspace-subtitle"></span>
+        </div>
+
+        <div id="workspace-header-actions" class="workspace-header-actions"></div>
+      </header>
+
+      <section id="workspace-content" class="workspace-content" aria-live="polite">
+        <!-- Active view renders here -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <!-- Toast Root -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <!-- Application Scripts (ordered modules compatible with both http:// and Electron file://) -->
+  <script defer src="src/js/data/mockData.js"></script>
+  <script defer src="src/js/services/storageRepository.js"></script>
+  <script defer src="src/js/services/noteService.js"></script>
+  <script defer src="src/js/services/calendarService.js"></script>
+  <script defer src="src/js/platform/electronBridge.js"></script>
+  <script defer src="src/js/ui/confirmModal.js"></script>
+  <script defer src="src/js/ui/sidebar.js"></script>
+  <script defer src="src/js/ui/noteCard.js"></script>
+  <script defer src="src/js/ui/notesView.js"></script>
+  <script defer src="src/js/ui/noteModal.js"></script>
+  <script defer src="src/js/ui/eventModal.js"></script>
+  <script defer src="src/js/ui/calendarView.js"></script>
+  <script defer src="src/js/ui/deletedView.js"></script>
+  <script defer src="src/js/app.js"></script>
+</body>
+</html>

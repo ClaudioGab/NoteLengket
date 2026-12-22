@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StickyDesk — Floating Note</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFF2AC'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23242320' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/css/tokens.css">
+  <link rel="stylesheet" href="src/css/base.css">
+  <link rel="stylesheet" href="src/css/notes.css">
+  <link rel="stylesheet" href="src/css/modal.css">
+  <link rel="stylesheet" href="src/css/floating-note.css">
+</head>
+<body>
+  <div id="floating-shell" class="floating-shell">
+    <header class="floating-titlebar" title="Drag window (Electron frameless window region)">
+      <div class="floating-drag-grip">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/>
+          <circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>
+          <circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>
+        </svg>
+        <span id="float-runtime-label">Floating Note</span>
+      </div>
+
+      <div class="floating-controls">
+        <button id="float-pin-btn" type="button" class="float-icon-btn" title="Toggle Always on Top" aria-label="Toggle Always on Top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17v5"/>
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+          </svg>
+        </button>
+
+        <button id="float-color-btn" type="button" class="float-icon-btn" title="Change note color" aria-label="Change note color">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+          </svg>
+        </button>
+
+        <button id="float-complete-btn" type="button" class="float-icon-btn" title="Toggle Completed" aria-label="Toggle Completed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8.5 12.5 2.5 2.5 4.5-5"/>
+          </svg>
+        </button>
+
+        <button id="float-close-btn" type="button" class="float-icon-btn" title="Close floating note" aria-label="Close floating note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="float-color-popover" class="floating-color-popover hidden"></div>
+
+    <main id="float-body" class="floating-body">
+      <!-- Populated by floatingNoteApp.js -->
+    </main>
+
+    <footer class="floating-footer">
+      <span id="float-deadline-label">No deadline</span>
+      <select id="float-note-switcher" class="floating-note-select" aria-label="Switch note"></select>
+    </footer>
+  </div>
+
+  <script defer src="src/js/data/mockData.js"></script>
+  <script defer src="src/js/services/storageRepository.js"></script>
+  <script defer src="src/js/services/noteService.js"></script>
+  <script defer src="src/js/platform/electronBridge.js"></script>
+  <script defer src="src/js/floatingNoteApp.js"></script>
+</body>
+</html>
