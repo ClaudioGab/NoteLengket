@@ -24,3 +24,11 @@ Catatan ini dibuat dari pemeriksaan struktur berkas dan README. Perubahan lokal 
 ## Langkah berikutnya
 
 Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, lalu catat hasil aktual di sini sebelum melanjutkan integrasi.
+
+## Publikasi Git
+
+- Branch lokal feature/update-frontend bersih dan mengikuti origin/feature/update-frontend pada pemeriksaan awal.
+- Remote origin menunjuk ke ClaudioGab/NoteLengket di GitHub.
+- Batas harian tidak tersedia dari layanan penggunaan. Hanya jendela 30 hari yang dilaporkan.
+- Langkah berikutnya setelah publikasi catatan ini adalah memeriksa status branch dan hasil push.
+
