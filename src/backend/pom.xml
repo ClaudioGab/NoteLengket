@@ -21,9 +21,21 @@
     <java.version>25</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <sqlite-jdbc.version>3.50.3.0</sqlite-jdbc.version>
+    <javafx.version>25.0.5</javafx.version>
   </properties>
 
   <dependencies>
+    <!-- Modules declared in module-info.java must be on the Maven module path. -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
     <!-- Menyediakan Spring MVC untuk REST API. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -47,13 +59,4 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
-
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-      </plugin>
-    </plugins>
-  </build>
 </project>

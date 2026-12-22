@@ -32,3 +32,9 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Batas harian tidak tersedia dari layanan penggunaan. Hanya jendela 30 hari yang dilaporkan.
 - Langkah berikutnya setelah publikasi catatan ini adalah memeriksa status branch dan hasil push.
 
+## Koreksi build backend
+
+- `src/backend/pom.xml` kini mendeklarasikan modul JavaFX Controls dan FXML yang sebelumnya dipakai oleh `module-info.java` tetapi tidak tersedia di Maven.
+- Plugin Spring Boot repackage dihapus karena backend masih berupa kerangka tanpa main class; plugin tersebut tidak diperlukan untuk verifikasi Maven saat ini.
+- Verifikasi `mvn -B -f src/backend/pom.xml verify` berhasil pada 22 Desember 2026. Tidak ada tes dinonaktifkan, assertion dilonggarkan, atau langkah CI dilewati.
+
