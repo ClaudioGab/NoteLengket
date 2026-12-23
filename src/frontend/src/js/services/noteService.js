@@ -15,10 +15,6 @@
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   }
 
-  function clone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
   function normalizeColor(hex) {
     return String(hex || '#FFF2AC').trim().toUpperCase();
   }
@@ -129,8 +125,6 @@
     },
 
     createNote(payload) {
-      const notes = this.getAllNotesRaw();
-      const now = new Date().toISOString();
       const type = payload.type === 'todo' ? 'todo' : 'text';
       const items = type === 'todo'
         ? (payload.items || [])
@@ -146,8 +140,7 @@
         ? evaluateTodoCompletion(items, payload.completed)
         : Boolean(payload.completed);
 
-      const newNote = {
-        id: generateId('note'),
+      return global.StickyDesk.StorageRepository.createNote({
         title: String(payload.title || '').trim(),
         type,
         content: type === 'text' ? String(payload.content || '').trim() : '',
@@ -156,23 +149,14 @@
         deadline: payload.deadline || null,
         deadlineTime: payload.deadline ? (payload.deadlineTime || '') : '',
         completed,
-        alwaysOnTop: Boolean(payload.alwaysOnTop),
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null
-      };
-
-      notes.unshift(newNote);
-      global.StickyDesk.StorageRepository.saveNotes(notes);
-      return clone(newNote);
+        alwaysOnTop: Boolean(payload.alwaysOnTop)
+      });
     },
 
     updateNote(noteId, updates) {
-      const notes = this.getAllNotesRaw();
-      const index = notes.findIndex((n) => n.id === noteId);
-      if (index === -1) return null;
+      const current = this.getNoteById(noteId);
+      if (!current) return Promise.resolve(null);
 
-      const current = notes[index];
       const nextType = updates.type !== undefined ? (updates.type === 'todo' ? 'todo' : 'text') : current.type;
       const nextItems = nextType === 'todo'
         ? (updates.items !== undefined ? updates.items : current.items)
@@ -210,37 +194,23 @@
         updatedAt: new Date().toISOString()
       };
 
-      notes[index] = updated;
-      global.StickyDesk.StorageRepository.saveNotes(notes);
-      return clone(updated);
+      return global.StickyDesk.StorageRepository.saveNote(updated);
     },
 
     toggleComplete(noteId) {
-      const notes = this.getAllNotesRaw();
-      const index = notes.findIndex((n) => n.id === noteId);
-      if (index === -1) return null;
+      const current = this.getNoteById(noteId);
+      if (!current) return Promise.resolve(null);
 
-      const current = notes[index];
-      const nextCompleted = !current.completed;
-
-      const updated = {
+      return global.StickyDesk.StorageRepository.saveNote({
         ...current,
-        completed: nextCompleted,
+        completed: !current.completed,
         updatedAt: new Date().toISOString()
-      };
-
-      notes[index] = updated;
-      global.StickyDesk.StorageRepository.saveNotes(notes);
-      return clone(updated);
+      });
     },
 
     toggleTodoItem(noteId, itemId) {
-      const notes = this.getAllNotesRaw();
-      const index = notes.findIndex((n) => n.id === noteId);
-      if (index === -1) return null;
-
-      const current = notes[index];
-      if (current.type !== 'todo') return null;
+      const current = this.getNoteById(noteId);
+      if (!current || current.type !== 'todo') return Promise.resolve(null);
 
       const nextItems = (current.items || []).map((item) =>
         item.id === itemId ? { ...item, done: !item.done } : item
@@ -253,59 +223,30 @@
         ? nextItems.every((item) => item.done)
         : current.completed;
 
-      const updated = {
+      return global.StickyDesk.StorageRepository.saveNote({
         ...current,
         items: nextItems,
         completed: nextCompleted,
         updatedAt: new Date().toISOString()
-      };
-
-      notes[index] = updated;
-      global.StickyDesk.StorageRepository.saveNotes(notes);
-      return clone(updated);
+      });
     },
 
     softDeleteNote(noteId) {
-      const notes = this.getAllNotesRaw();
-      const index = notes.findIndex((n) => n.id === noteId);
-      if (index === -1) return null;
-
-      const now = new Date().toISOString();
-      notes[index] = {
-        ...notes[index],
-        deletedAt: now,
-        updatedAt: now
-      };
-      global.StickyDesk.StorageRepository.saveNotes(notes);
-      return clone(notes[index]);
+      return global.StickyDesk.StorageRepository.softDeleteNote(noteId);
     },
 
     restoreNote(noteId) {
-      const notes = this.getAllNotesRaw();
-      const index = notes.findIndex((n) => n.id === noteId);
-      if (index === -1) return null;
-
-      notes[index] = {
-        ...notes[index],
-        deletedAt: null,
-        updatedAt: new Date().toISOString()
-      };
-      global.StickyDesk.StorageRepository.saveNotes(notes);
-      return clone(notes[index]);
+      return global.StickyDesk.StorageRepository.restoreNote(noteId);
     },
 
     permanentlyDeleteNote(noteId) {
-      const notes = this.getAllNotesRaw();
-      const next = notes.filter((n) => n.id !== noteId);
-      global.StickyDesk.StorageRepository.saveNotes(next);
-      return next.length !== notes.length;
+      return global.StickyDesk.StorageRepository.deleteNotePermanently(noteId);
     },
 
-    emptyDeletedNotes() {
-      const notes = this.getAllNotesRaw();
-      const activeOnly = notes.filter((n) => !n.deletedAt);
-      global.StickyDesk.StorageRepository.saveNotes(activeOnly);
-      return notes.length - activeOnly.length;
+    async emptyDeletedNotes() {
+      for (const note of this.getDeletedNotes()) {
+        await this.permanentlyDeleteNote(note.id);
+      }
     },
 
     isDarkInkNeeded(hexColor) {

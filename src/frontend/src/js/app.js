@@ -11,6 +11,7 @@
     const {
       NoteService,
       CalendarService,
+      StorageRepository,
       ElectronBridge,
       Sidebar,
       NotesView,
@@ -46,6 +47,41 @@
       ElectronBridge.broadcastNoteSync({ noteId, source: 'main-window' });
     }
 
+    async function reload() {
+      try {
+        await StorageRepository.load();
+        renderAll();
+        return true;
+      } catch (error) {
+        Feedback.showToast(`Gagal memuat data: ${error.message}`, {
+          actionLabel: 'Coba lagi',
+          onAction: reload,
+          duration: 15000
+        });
+        return false;
+      }
+    }
+
+    /**
+     * Menunggu penyimpanan selesai. Kalau gagal, tampilkan pesan dan kembalikan
+     * tampilan ke data yang benar-benar tersimpan.
+     */
+    async function save(operation, { noteId, message } = {}) {
+      renderAll(); // perubahan langsung terlihat
+      try {
+        const saved = await operation;
+        if (noteId !== false) notifySync(noteId || saved?.id || null);
+        renderAll();
+        if (message) Feedback.showToast(message);
+        return true;
+      } catch (error) {
+        Feedback.showToast(`Gagal menyimpan: ${error.message}`);
+        StorageRepository.discardUnsaved();
+        await reload();
+        return false;
+      }
+    }
+
     async function handleOpenFloatingNote(note) {
       const result = await ElectronBridge.openFloatingNote(note);
       if (!result.supported) {
@@ -63,10 +99,7 @@
         defaultDeadline,
         defaultType,
         onSave(payload) {
-          const created = NoteService.createNote(payload);
-          notifySync(created.id);
-          renderAll();
-          Feedback.showToast('Sticky note created.');
+          return save(NoteService.createNote(payload), { message: 'Sticky note created.' });
         }
       });
     }
@@ -75,26 +108,18 @@
       NoteModal.openNoteModal({
         note,
         onSave(payload) {
-          NoteService.updateNote(note.id, payload);
-          notifySync(note.id);
-          renderAll();
-          Feedback.showToast('Note updated.');
+          return save(NoteService.updateNote(note.id, payload), { noteId: note.id, message: 'Note updated.' });
         },
         onOpenFloating: handleOpenFloatingNote
       });
     }
 
-    function handleSoftDeleteNote(note) {
-      NoteService.softDeleteNote(note.id);
-      notifySync(note.id);
-      renderAll();
+    async function handleSoftDeleteNote(note) {
+      const deleted = await save(NoteService.softDeleteNote(note.id), { noteId: note.id });
+      if (!deleted) return;
       Feedback.showToast('Moved note to Deleted.', {
         actionLabel: 'Undo',
-        onAction: () => {
-          NoteService.restoreNote(note.id);
-          notifySync(note.id);
-          renderAll();
-        }
+        onAction: () => save(NoteService.restoreNote(note.id), { noteId: note.id })
       });
     }
 
@@ -112,20 +137,12 @@
         defaultTime,
         event,
         onSaveTask(taskPayload) {
-          const created = NoteService.createNote(taskPayload);
-          notifySync(created.id);
-          renderAll();
-          Feedback.showToast('Task added to Calendar and Notes.');
+          return save(NoteService.createNote(taskPayload), { message: 'Task added to Calendar and Notes.' });
         },
         onSaveEvent(eventPayload, eventId) {
-          if (eventId) {
-            CalendarService.updateEvent(eventId, eventPayload);
-            Feedback.showToast('Calendar event updated.');
-          } else {
-            CalendarService.createEvent(eventPayload);
-            Feedback.showToast('Calendar event added.');
-          }
-          renderAll();
+          return eventId
+            ? save(CalendarService.updateEvent(eventId, eventPayload), { noteId: false, message: 'Calendar event updated.' })
+            : save(CalendarService.createEvent(eventPayload), { noteId: false, message: 'Calendar event added.' });
         },
         onDeleteEvent(targetEvent) {
           Feedback.showConfirmModal({
@@ -134,9 +151,7 @@
             confirmLabel: 'Delete Event',
             danger: true,
             onConfirm() {
-              CalendarService.deleteEvent(targetEvent.id);
-              renderAll();
-              Feedback.showToast('Calendar event deleted.');
+              save(CalendarService.deleteEvent(targetEvent.id), { noteId: false, message: 'Calendar event deleted.' });
             }
           });
         }
@@ -192,10 +207,7 @@
               confirmLabel: 'Delete All Forever',
               danger: true,
               onConfirm() {
-                NoteService.emptyDeletedNotes();
-                notifySync(null);
-                renderAll();
-                Feedback.showToast('Trash emptied.');
+                save(NoteService.emptyDeletedNotes(), { message: 'Trash emptied.' });
               }
             });
           });
@@ -224,14 +236,10 @@
             renderAll();
           },
           onToggleComplete(noteId) {
-            NoteService.toggleComplete(noteId);
-            notifySync(noteId);
-            renderAll();
+            save(NoteService.toggleComplete(noteId), { noteId });
           },
           onToggleTodoItem(noteId, itemId) {
-            NoteService.toggleTodoItem(noteId, itemId);
-            notifySync(noteId);
-            renderAll();
+            save(NoteService.toggleTodoItem(noteId, itemId), { noteId });
           },
           onEditNote: handleEditNote,
           onDeleteNote: handleSoftDeleteNote,
@@ -274,9 +282,7 @@
             });
           },
           onToggleTaskComplete(noteId) {
-            NoteService.toggleComplete(noteId);
-            notifySync(noteId);
-            renderAll();
+            save(NoteService.toggleComplete(noteId), { noteId });
           },
           onEditTaskNote(note) {
             handleEditNote(note);
@@ -291,10 +297,7 @@
       } else if (state.view === 'deleted') {
         DeletedView.renderDeletedView(contentEl, {
           onRestore(noteId) {
-            NoteService.restoreNote(noteId);
-            notifySync(noteId);
-            renderAll();
-            Feedback.showToast('Note restored.');
+            save(NoteService.restoreNote(noteId), { noteId, message: 'Note restored.' });
           },
           onPermanentDelete(note) {
             Feedback.showConfirmModal({
@@ -303,10 +306,7 @@
               confirmLabel: 'Delete Forever',
               danger: true,
               onConfirm() {
-                NoteService.permanentlyDeleteNote(note.id);
-                notifySync(note.id);
-                renderAll();
-                Feedback.showToast('Note permanently deleted.');
+                save(NoteService.permanentlyDeleteNote(note.id), { noteId: note.id, message: 'Note permanently deleted.' });
               }
             });
           }
@@ -328,7 +328,7 @@
 
     // Listen to changes from floating note windows or other tabs
     ElectronBridge.onNoteSynced(() => {
-      renderAll();
+      reload();
     });
 
     // Keyboard shortcut: Ctrl/Cmd + N for quick new note (when no modal is open)
@@ -341,5 +341,6 @@
     });
 
     renderAll();
+    reload();
   });
 })(window);

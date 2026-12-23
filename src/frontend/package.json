@@ -4,9 +4,12 @@
   "description": "StickyDesk minimalist desktop sticky notes, tasks, and calendar frontend",
   "main": "electron/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist:win": "powershell -NoProfile -File ../../scripts/build-windows.ps1",
+    "package:win": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
-    "electron": "^33.0.0"
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
   }
 }
