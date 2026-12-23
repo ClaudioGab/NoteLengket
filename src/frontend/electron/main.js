@@ -8,9 +8,14 @@
  * - Cross-window state synchronization via IPC
  */
 const path = require('path');
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { apiRequest, setBackendUrl } = require('./apiProxy');
+const { createBackend } = require('./backend');
 
 let mainWindow = null;
+let backend = null;
+let quitting = false;
+let shutdownComplete = false;
 const floatingWindows = new Map();
 
 function createMainWindow() {
@@ -93,6 +98,8 @@ function broadcastToOtherWindows(senderWebContents, channel, payload) {
 }
 
 function registerIpcHandlers() {
+  ipcMain.handle('stickydesk:api', (_event, request) => apiRequest(request));
+
   ipcMain.handle('stickydesk:open-floating-note', (_event, payload) => {
     return createFloatingNoteWindow(payload || {});
   });
@@ -120,14 +127,55 @@ function registerIpcHandlers() {
   });
 }
 
-app.whenReady().then(() => {
-  registerIpcHandlers();
-  createMainWindow();
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createMainWindow();
+const hasInstanceLock = app.requestSingleInstanceLock();
+if (!hasInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
     }
+  });
+
+  app.whenReady().then(async () => {
+    backend = createBackend({
+      userDataPath: app.getPath('userData'),
+      resourcesPath: app.isPackaged ? process.resourcesPath : undefined,
+      onExit: (logPath) => {
+        if (!quitting) {
+          dialog.showErrorBox('StickyDesk', 'Backend berhenti. Periksa log di ' + logPath);
+          app.quit();
+        }
+      }
+    });
+    try {
+      const url = await backend.start();
+      if (quitting) return;
+      setBackendUrl(url);
+      registerIpcHandlers();
+      createMainWindow();
+
+      app.on('activate', () => {
+        if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+      });
+    } catch (error) {
+      if (!quitting) {
+        dialog.showErrorBox('StickyDesk gagal dimulai', error.message);
+        app.quit();
+      }
+    }
+  });
+}
+
+app.on('before-quit', (event) => {
+  if (shutdownComplete || !hasInstanceLock) return;
+  event.preventDefault();
+  if (quitting) return;
+  quitting = true;
+  Promise.resolve(backend?.stop()).finally(() => {
+    shutdownComplete = true;
+    app.quit();
   });
 });
 

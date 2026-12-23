@@ -66,15 +66,6 @@
         unsubscribers.push(api.onNoteSynced(callback));
       }
 
-      // Cross-tab localStorage sync when inspecting index.html and floating-note.html in a browser
-      const onStorage = (event) => {
-        if (event.key === global.StickyDesk.STORAGE_KEYS.NOTES) {
-          callback({ source: 'storage' });
-        }
-      };
-      global.addEventListener('storage', onStorage);
-      unsubscribers.push(() => global.removeEventListener('storage', onStorage));
-
       return () => unsubscribers.forEach((fn) => fn());
     }
   };

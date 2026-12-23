@@ -393,6 +393,15 @@
       backdrop.remove();
     }
 
+    let saving = false;
+    async function saveThenClose(save) {
+      if (saving) return;
+      saving = true;
+      // Kembalian false berarti gagal disimpan, supaya isian tidak hilang.
+      if ((await save()) !== false) close();
+      saving = false;
+    }
+
     function onKey(e) {
       if (e.key === 'Escape') close();
     }
@@ -436,8 +445,7 @@
           deadline: taskDateInput.value,
           deadlineTime: taskTimeInput.value || ''
         };
-        close();
-        if (typeof onSaveTask === 'function') onSaveTask(taskPayload);
+        saveThenClose(() => onSaveTask?.(taskPayload));
       } else {
         const eventPayload = {
           title,
@@ -449,8 +457,7 @@
           notes: eventNotesInput.value.trim(),
           color: state.eventColor
         };
-        close();
-        if (typeof onSaveEvent === 'function') onSaveEvent(eventPayload, event ? event.id : null);
+        saveThenClose(() => onSaveEvent?.(eventPayload, event ? event.id : null));
       }
     });
 

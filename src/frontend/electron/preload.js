@@ -9,6 +9,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('stickyDeskElectron', {
   platform: process.platform,
 
+  apiRequest(request) {
+    return ipcRenderer.invoke('stickydesk:api', request);
+  },
+
   openFloatingNote(payload) {
     return ipcRenderer.invoke('stickydesk:open-floating-note', payload);
   },

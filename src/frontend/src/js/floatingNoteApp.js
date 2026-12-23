@@ -14,7 +14,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const { NoteService, MockData, ElectronBridge } = global.StickyDesk;
+    const { NoteService, MockData, ElectronBridge, StorageRepository } = global.StickyDesk;
 
     const shell = document.getElementById('floating-shell');
     const bodyEl = document.getElementById('float-body');
@@ -52,6 +52,32 @@
       ElectronBridge.broadcastNoteSync({ noteId, source: 'floating-window' });
     }
 
+    function showStatus(message) {
+      runtimeLabel.textContent = message;
+      runtimeLabel.title = message;
+    }
+
+    // Jendela lain diberi tahu setelah data benar-benar tersimpan.
+    async function persist(noteId, operation) {
+      try {
+        await operation;
+        showStatus('Desktop Sticky');
+        syncAndBroadcast(noteId);
+      } catch (error) {
+        // Teks yang diketik dibiarkan; perubahan berikutnya mencoba lagi.
+        showStatus(`Belum tersimpan: ${error.message}`);
+      }
+    }
+
+    async function reload() {
+      try {
+        await StorageRepository.load();
+        render();
+      } catch (error) {
+        showStatus(error.message);
+      }
+    }
+
     function renderColorPopover(note) {
       colorPopover.innerHTML = '';
       for (const preset of MockData.STICKY_COLORS) {
@@ -63,10 +89,9 @@
         swatch.style.backgroundColor = preset.hex;
         swatch.title = preset.name;
         swatch.addEventListener('click', () => {
-          NoteService.updateNote(note.id, { color: preset.hex });
+          persist(note.id, NoteService.updateNote(note.id, { color: preset.hex }));
           colorPopover.classList.add('hidden');
           render();
-          syncAndBroadcast(note.id);
         });
         colorPopover.appendChild(swatch);
       }
@@ -77,9 +102,8 @@
       customInput.title = 'Custom color';
       customInput.style.cssText = 'width:24px;height:24px;border:none;background:none;padding:0;cursor:pointer;';
       customInput.addEventListener('input', (e) => {
-        NoteService.updateNote(note.id, { color: e.target.value.toUpperCase() });
+        persist(note.id, NoteService.updateNote(note.id, { color: e.target.value.toUpperCase() }));
         render();
-        syncAndBroadcast(note.id);
       });
       colorPopover.appendChild(customInput);
     }
@@ -135,8 +159,7 @@
       titleInput.placeholder = 'Note title...';
       titleInput.value = note.title || '';
       titleInput.addEventListener('input', (e) => {
-        NoteService.updateNote(note.id, { title: e.target.value });
-        syncAndBroadcast(note.id);
+        persist(note.id, NoteService.updateNote(note.id, { title: e.target.value }));
       });
       bodyEl.appendChild(titleInput);
 
@@ -160,9 +183,8 @@
           textSpan.textContent = item.text;
 
           const toggle = () => {
-            NoteService.toggleTodoItem(note.id, item.id);
+            persist(note.id, NoteService.toggleTodoItem(note.id, item.id));
             render();
-            syncAndBroadcast(note.id);
           };
 
           checkBtn.addEventListener('click', toggle);
@@ -188,9 +210,8 @@
             text,
             done: false
           }];
-          NoteService.updateNote(note.id, { items: nextItems });
+          persist(note.id, NoteService.updateNote(note.id, { items: nextItems }));
           render();
-          syncAndBroadcast(note.id);
         });
         addRow.appendChild(addInput);
 
@@ -202,8 +223,7 @@
         textarea.placeholder = 'Write your sticky note...';
         textarea.value = note.content || '';
         textarea.addEventListener('input', (e) => {
-          NoteService.updateNote(note.id, { content: e.target.value });
-          syncAndBroadcast(note.id);
+          persist(note.id, NoteService.updateNote(note.id, { content: e.target.value }));
         });
         bodyEl.appendChild(textarea);
       }
@@ -213,10 +233,9 @@
       const note = resolveActiveNote();
       if (!note) return;
       const nextPinned = !note.alwaysOnTop;
-      NoteService.updateNote(note.id, { alwaysOnTop: nextPinned });
-      await ElectronBridge.setAlwaysOnTop(note.id, nextPinned);
+      persist(note.id, NoteService.updateNote(note.id, { alwaysOnTop: nextPinned }));
       render();
-      syncAndBroadcast(note.id);
+      await ElectronBridge.setAlwaysOnTop(note.id, nextPinned);
     });
 
     colorBtn.addEventListener('click', (e) => {
@@ -233,9 +252,8 @@
     completeBtn.addEventListener('click', () => {
       const note = resolveActiveNote();
       if (!note) return;
-      NoteService.toggleComplete(note.id);
+      persist(note.id, NoteService.toggleComplete(note.id));
       render();
-      syncAndBroadcast(note.id);
     });
 
     closeBtn.addEventListener('click', async () => {
@@ -253,9 +271,9 @@
     });
 
     ElectronBridge.onNoteSynced(() => {
-      render();
+      reload();
     });
 
-    render();
+    reload();
   });
 })(window);

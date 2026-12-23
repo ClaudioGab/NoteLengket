@@ -1,0 +1,30 @@
+appId: com.stickydesk.desktop
+productName: StickyDesk
+artifactName: StickyDesk-Setup.${ext}
+
+directories:
+  output: dist
+
+files:
+  - index.html
+  - floating-note.html
+  - src/**/*
+  - electron/**/*
+  - package.json
+
+extraResources:
+  - from: ${env.STICKYDESK_DESKTOP_RESOURCES}
+    to: .
+    filter:
+      - "**/*"
+
+win:
+  target:
+    - nsis
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true

@@ -96,6 +96,13 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Berikutnya inisialisasi skema database aplikasi yang aman saat restart, uji startup dan REST API, lalu integrasikan frontend. Startup Spring dan integrasi frontend belum diuji.
 - Batas penggunaan harian tidak tersedia dari layanan.
 
+# Installer Windows x64
+
+- `npm run dist:win` menjalankan `scripts/build-windows.ps1`, membangun backend di folder terpisah, membuat runtime Java, dan mengemas installer melalui electron-builder/NSIS.
+- Hasil tersedia di `src/frontend/dist/StickyDesk-Setup.exe`. Paket membawa JAR dan runtime Java.
+- Build Maven berhasil dengan 18 tes. Tes lifecycle memakai Java dari paket berhasil menyimpan catatan, restart, dan membaca kembali catatan.
+- Installer belum diuji melalui proses instalasi Windows. Ikon masih bawaan Electron dan installer belum ditandatangani.
+
 # Pemeriksaan tanda merah SqliteNoteRepository
 
 - Maven lokal dengan JDK 25 berhasil menjalankan `clean verify` dan kelima tes repository lulus.
@@ -134,3 +141,36 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Tombol pin floating note: aktif = tegak, terisi, latar pekat. Mati = garis luar, miring.
 - Keputusan pengguna untuk tahap 3: simpan `alwaysOnTop` di database; data demo localStorage boleh dibuang.
 - Perlu dijalankan: `clean verify`.
+
+# Tahap 3: integrasi frontend (23 Desember 2026)
+
+- UI memakai REST API lewat proses utama Electron (`electron/apiProxy.js`, IPC `stickydesk:api`), tanpa CORS. Preview di browser biasa tidak bisa memuat data.
+- `storageRepository.js` menyimpan cache di memori; penyimpanan per catatan berurutan. Gagal simpan: pesan tampil dan form tetap terbuka.
+- Data demo dan localStorage lama dihapus (keputusan pengguna).
+- Diuji di Chromium (Playwright) dengan backend TIRUAN dan `apiProxy.js` asli: tambah, muat ulang, gagal simpan, event, restore, hapus permanen, mengetik di floating note, pin, selesai, backend mati.
+- BELUM diuji: Electron asli (IPC dan sinkronisasi antar jendela) dengan backend Spring asli.
+- Belum dikerjakan: Electron menyalakan/mematikan backend sendiri, ikut membawa JAR dan Java, lokasi database permanen di Windows, pemeriksaan port 8080 terpakai.
+# Langkah A: lifecycle backend Electron
+
+- `src/frontend/electron/backend.js` menjalankan JAR Java, memilih lokasi database dan log di folder data pengguna, menunggu backend siap, serta menghentikan proses saat aplikasi ditutup.
+- Spring melaporkan port yang dipilih sistem setelah startup. Electron memakai port proses yang baru dijalankan, sehingga tidak bergantung pada port 8080. `main.js` memakai single-instance lock dan menangani kegagalan startup.
+- `apiProxy.js` memakai alamat backend yang diterima saat startup. README dan `docs/RINGKASAN.md` diperbarui.
+- Build bersih pada salinan sementara berhasil dengan 18 tes Java. Tes Node dengan Java asli memverifikasi simpan dan restart. Smoke test Electron asli dengan profil terpisah berhasil mengakses API lewat IPC dan membuka/menutup floating note. PID Java dari log smoke test sudah berhenti.
+- Build di lokasi utama gagal karena JAR sedang dipakai proses lain. Proses tersebut tidak dihentikan. Tutup backend manual lalu jalankan `mvn -B -f src/backend/pom.xml clean verify` sebelum `npm start`.
+- Tes smoke belum mencakup pengujian visual atau seluruh interaksi UI. Data database lama tidak dipindahkan otomatis ke folder data pengguna Electron.
+- Installer Windows dan bundling Java belum dikerjakan. Diskusikan alat packaging sebelum menambah dependency.
+- Batas harian tidak tersedia dari layanan penggunaan.
+# Pengujian visual dan persiapan installer Windows
+
+- Electron diuji dengan profil sementara. Notes, editor, floating window, Calendar bulanan/mingguan/harian, serta penyimpanan event diperiksa secara visual.
+- `scripts/prepare-windows-runtime.ps1` menyiapkan JAR dan runtime JDK 25 melalui `jlink` di `src/backend/target/desktop-resources/`.
+- Electron memakai `process.resourcesPath` untuk JAR dan runtime saat packaged. Tes lifecycle dengan runtime hasil `jlink` berhasil menyimpan catatan, restart, dan membacanya kembali.
+- Build Maven pada salinan sementara berhasil. Build di lokasi utama masih tertahan JAR yang dipakai proses lain.
+- Installer belum dibuat. Perlu keputusan alat packaging sebelum dependency baru ditambahkan. Usulan `electron-builder` dengan target NSIS dan `extraResources` untuk folder runtime/JAR.
+- Setelah disetujui, konfigurasi packaging, buat installer Windows, lalu uji instalasi dan penyimpanan pada profil pengguna terpisah.
+- Batas penggunaan harian tidak tersedia dari layanan.
+# Publikasi integrasi dan installer
+
+- Perubahan lokal pada `feature/frontend-api` mencakup integrasi frontend, lifecycle backend, runtime Java, dan konfigurasi installer Windows.
+- Build installer berhasil dengan 18 tes Maven dan tes penyimpanan ulang menggunakan runtime paket. Instalasi langsung belum diuji. Installer hasil build berada di `src/frontend/dist/StickyDesk-Setup.exe` dan tidak disimpan di Git.
+- Cabang `origin/main` sudah mencakup perubahan sampai fitur always-on-top. Berikutnya gabungkan integrasi dan installer ke `main`, lalu uji instalasi pada profil terpisah.

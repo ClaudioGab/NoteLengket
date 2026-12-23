@@ -357,6 +357,15 @@
       backdrop.remove();
     }
 
+    let saving = false;
+    async function saveThenClose(save) {
+      if (saving) return;
+      saving = true;
+      // onSave mengembalikan false kalau gagal, supaya isian tidak hilang.
+      if ((await save()) !== false) close();
+      saving = false;
+    }
+
     function onKey(e) {
       if (e.key === 'Escape') close();
     }
@@ -412,8 +421,7 @@
         completed: draft.completed
       };
 
-      close();
-      if (typeof onSave === 'function') onSave(payload);
+      saveThenClose(() => onSave?.(payload));
     });
 
     syncTypeView();

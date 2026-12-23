@@ -19,6 +19,7 @@
 
   <properties>
     <java.version>25</java.version>
+    <stickydesk.build.directory>${project.basedir}/target</stickydesk.build.directory>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <sqlite-jdbc.version>3.50.3.0</sqlite-jdbc.version>
   </properties>
@@ -49,6 +50,7 @@
   </dependencies>
 
   <build>
+    <directory>${stickydesk.build.directory}</directory>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>
