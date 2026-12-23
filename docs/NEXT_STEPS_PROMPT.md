@@ -4,6 +4,8 @@ Salin prompt berikut ke chat pengembangan berikutnya.
 
 ---
 
+Pembaruan 23 Desember 2026: kode tahap 1 sudah ditulis, tetapi belum di-build dengan Maven. Jalankan `clean verify` dan uji startup dulu. Lihat bagian terbaru di `docs/STATUS.md`, termasuk temuan untuk tahap 2.
+
 Saya sedang mengembangkan StickyDesk, aplikasi desktop offline dengan Electron, HTML/CSS/JavaScript, Spring Boot, Maven, dan SQLite. Baca `AGENTS.md` serta `docs/STATUS.md`, lalu cocokkan dengan file dan status Git saat ini. Pertahankan perubahan pengguna.
 
 Repository JDBC Notes dan Calendar sudah dibuat di `src/backend/src/main/java/io/github/username/stickydesk/repository/sqlite/`. Model Notes dan Checklist memiliki getter/setter. Tes repository memakai SQLite dalam memori. Pada pemeriksaan terakhir, `mvn -B -f src/backend/pom.xml clean verify` berhasil dengan 5 tes lulus. Verifikasi ulang bila berkas berubah. Keberhasilan build belum membuktikan startup atau integrasi frontend berhasil.
