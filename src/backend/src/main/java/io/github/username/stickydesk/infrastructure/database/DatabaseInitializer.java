@@ -23,10 +23,14 @@ public class DatabaseInitializer implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws IOException, SQLException {
-        try (InputStream input = new ClassPathResource("db/migration/V1__initial_schema.sql")
-                .getInputStream()) {
-            SchemaMigrator.migrate(dataSource,
-                    new String(input.readAllBytes(), StandardCharsets.UTF_8));
+        SchemaMigrator.migrate(dataSource,
+                read("db/migration/V1__initial_schema.sql"),
+                read("db/migration/V2__always_on_top.sql"));
+    }
+
+    private String read(String path) throws IOException {
+        try (InputStream input = new ClassPathResource(path).getInputStream()) {
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 }

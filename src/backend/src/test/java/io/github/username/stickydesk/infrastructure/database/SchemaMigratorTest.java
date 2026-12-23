@@ -28,32 +28,37 @@ class SchemaMigratorTest {
 
     private SQLiteDataSource dataSource;
     private String schema;
+    private String change;
 
     @BeforeEach
     void setUp() throws IOException {
         dataSource = new SQLiteDataSource();
         dataSource.setUrl("jdbc:sqlite:" + folder.resolve("test.db") + "?foreign_keys=on");
-        try (InputStream input = getClass()
-                .getResourceAsStream("/db/migration/V1__initial_schema.sql")) {
-            schema = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        schema = read("/db/migration/V1__initial_schema.sql");
+        change = read("/db/migration/V2__always_on_top.sql");
+    }
+
+    private String read(String path) throws IOException {
+        try (InputStream input = getClass().getResourceAsStream(path)) {
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 
     @Test
     void createsAllTablesAndRecordsVersion() throws SQLException {
-        SchemaMigrator.migrate(dataSource, schema);
+        SchemaMigrator.migrate(dataSource, schema, change);
 
-        assertEquals(1, number("PRAGMA user_version"));
+        assertEquals(2, number("PRAGMA user_version"));
         assertEquals(3, number("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'"));
         assertEquals(3, number("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'idx_%'"));
     }
 
     @Test
     void restartKeepsExistingData() throws SQLException {
-        SchemaMigrator.migrate(dataSource, schema);
+        SchemaMigrator.migrate(dataSource, schema, change);
         run(INSERT_NOTE);
 
-        SchemaMigrator.migrate(dataSource, schema);
+        SchemaMigrator.migrate(dataSource, schema, change);
 
         assertEquals(1, number("SELECT COUNT(*) FROM notes"));
     }
@@ -63,10 +68,22 @@ class SchemaMigratorTest {
         run(schema);
         run(INSERT_NOTE);
 
-        SchemaMigrator.migrate(dataSource, schema);
+        SchemaMigrator.migrate(dataSource, schema, change);
 
-        assertEquals(1, number("PRAGMA user_version"));
+        assertEquals(2, number("PRAGMA user_version"));
         assertEquals(1, number("SELECT COUNT(*) FROM notes"));
+    }
+
+    @Test
+    void upgradesVersionOneWithoutLosingData() throws SQLException {
+        run(schema);
+        run(INSERT_NOTE);
+        run("PRAGMA user_version = 1");
+
+        SchemaMigrator.migrate(dataSource, schema, change);
+
+        assertEquals(2, number("PRAGMA user_version"));
+        assertEquals(0, number("SELECT always_on_top FROM notes WHERE id = 'n1'"));
     }
 
     @Test
@@ -74,22 +91,22 @@ class SchemaMigratorTest {
         run("CREATE TABLE notes (id TEXT)");
 
         assertThrows(IllegalStateException.class,
-                () -> SchemaMigrator.migrate(dataSource, schema));
+                () -> SchemaMigrator.migrate(dataSource, schema, change));
         assertEquals(0, number("PRAGMA user_version"));
     }
 
     @Test
     void refusesNewerDatabase() throws SQLException {
-        run("PRAGMA user_version = 2");
+        run("PRAGMA user_version = 3");
 
         assertThrows(IllegalStateException.class,
-                () -> SchemaMigrator.migrate(dataSource, schema));
+                () -> SchemaMigrator.migrate(dataSource, schema, change));
     }
 
     @Test
     void rollsBackWhenScriptFails() throws SQLException {
         assertThrows(SQLException.class, () -> SchemaMigrator.migrate(dataSource,
-                "CREATE TABLE notes (id TEXT); THIS IS NOT SQL;"));
+                "CREATE TABLE notes (id TEXT); THIS IS NOT SQL;", change));
 
         assertEquals(0, number("SELECT COUNT(*) FROM sqlite_master"));
         assertEquals(0, number("PRAGMA user_version"));
@@ -97,7 +114,7 @@ class SchemaMigratorTest {
 
     @Test
     void enforcesForeignKeysOnEveryNewConnection() throws SQLException {
-        SchemaMigrator.migrate(dataSource, schema);
+        SchemaMigrator.migrate(dataSource, schema, change);
 
         assertEquals(1, number("PRAGMA foreign_keys"));
         assertThrows(SQLException.class, () -> run("""

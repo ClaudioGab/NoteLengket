@@ -127,3 +127,10 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Hapus membalas 204; tidak ditemukan 404; input salah 400. Status checklist dihitung saat dibuat atau saat item berubah.
 - Tes baru: `NoteServiceTest` dan `ApiTest`. BELUM dijalankan dengan Maven. Jalankan `clean verify`.
 - Belum dikerjakan: pemetaan tipe/field frontend, `alwaysOnTop` (migrasi V2), format zona waktu, CORS, DTO yang belum dipakai.
+
+# Always on top (23 Desember 2026)
+
+- Migrasi `V2__always_on_top.sql`: kolom `notes.always_on_top`. Field API `alwaysOnTop`.
+- Tombol pin floating note: aktif = tegak, terisi, latar pekat. Mati = garis luar, miring.
+- Keputusan pengguna untuk tahap 3: simpan `alwaysOnTop` di database; data demo localStorage boleh dibuang.
+- Perlu dijalankan: `clean verify`.

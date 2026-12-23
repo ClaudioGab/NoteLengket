@@ -24,7 +24,8 @@ class NoteServiceTest {
     void setUp() {
         dataSource = new SingleConnectionDataSource("jdbc:sqlite::memory:", true);
         new ResourceDatabasePopulator(
-                new ClassPathResource("db/migration/V1__initial_schema.sql"))
+                new ClassPathResource("db/migration/V1__initial_schema.sql"),
+                new ClassPathResource("db/migration/V2__always_on_top.sql"))
                 .execute(dataSource);
         service = new NoteService(new SqliteNoteRepository(new JdbcTemplate(dataSource)));
     }

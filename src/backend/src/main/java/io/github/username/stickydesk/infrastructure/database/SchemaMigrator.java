@@ -14,12 +14,13 @@ import javax.sql.DataSource;
  */
 public final class SchemaMigrator {
 
-    static final int CURRENT_VERSION = 1;
+    static final int CURRENT_VERSION = 2;
 
     private SchemaMigrator() {
     }
 
-    public static void migrate(DataSource dataSource, String initialSchema) throws SQLException {
+    public static void migrate(DataSource dataSource, String initialSchema,
+            String alwaysOnTopChange) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
             int version = readInt(connection, "PRAGMA user_version");
             if (version > CURRENT_VERSION) {
@@ -30,7 +31,7 @@ public final class SchemaMigrator {
                 return;
             }
             int tables = countCoreTables(connection);
-            if (tables != 0 && tables != 3) {
+            if (version == 0 && tables != 0 && tables != 3) {
                 throw new IllegalStateException(
                         "Skema database tidak lengkap. Database tidak diubah; periksa secara manual.");
             }
@@ -39,9 +40,10 @@ public final class SchemaMigrator {
             connection.setAutoCommit(false);
             try (Statement statement = connection.createStatement()) {
                 // Tiga tabel sudah ada (skema dijalankan manual): cukup catat versinya.
-                if (tables == 0) {
+                if (version == 0 && tables == 0) {
                     statement.executeUpdate(initialSchema);
                 }
+                statement.executeUpdate(alwaysOnTopChange);
                 statement.executeUpdate("PRAGMA user_version = " + CURRENT_VERSION);
                 connection.commit();
             } catch (SQLException | RuntimeException error) {
