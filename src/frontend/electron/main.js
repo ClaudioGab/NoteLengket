@@ -26,6 +26,7 @@ function createMainWindow() {
     minHeight: 620,
     backgroundColor: '#F5F3EF',
     title: 'StickyDesk',
+    icon: path.join(__dirname, '../build/icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -66,6 +67,7 @@ function createFloatingNoteWindow({ noteId, alwaysOnTop = false }) {
     alwaysOnTop: Boolean(alwaysOnTop),
     backgroundColor: '#FFF2AC',
     title: 'StickyDesk Note',
+    icon: path.join(__dirname, '../build/icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

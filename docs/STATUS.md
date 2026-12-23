@@ -176,3 +176,9 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Perubahan lokal pada `feature/frontend-api` mencakup integrasi frontend, lifecycle backend, runtime Java, dan konfigurasi installer Windows.
 - Build installer berhasil dengan 18 tes Maven dan tes penyimpanan ulang menggunakan runtime paket. Instalasi langsung belum diuji. Installer hasil build berada di `src/frontend/dist/StickyDesk-Setup.exe` dan tidak disimpan di Git.
 - Cabang `origin/main` sudah mencakup perubahan sampai fitur always-on-top. Berikutnya gabungkan integrasi dan installer ke `main`, lalu uji instalasi pada profil terpisah.
+
+## Perbaikan ikon Windows
+
+- `src/frontend/build/icon.ico` semula berisi PNG. Gambar asli disimpan sebagai `icon.png` dan dikonversi menjadi ICO 256 piksel dengan `scripts/create-windows-icon.ps1`.
+- Build utama gagal karena `dist/win-unpacked/resources/app.asar` terkunci. Build dengan output terpisah berhasil di `src/frontend/dist/icon-build/StickyDesk-Setup.exe` setelah 18 tes Maven lulus.
+- Instalasi langsung belum diuji. Tutup aplikasi dari `dist/win-unpacked` sebelum membangun ulang ke folder `dist` utama.

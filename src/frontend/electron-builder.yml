@@ -7,6 +7,7 @@ directories:
 
 files:
   - index.html
+  - build/**/*
   - floating-note.html
   - src/**/*
   - electron/**/*
@@ -19,6 +20,7 @@ extraResources:
       - "**/*"
 
 win:
+  icon: build/icon.ico
   target:
     - nsis
 
