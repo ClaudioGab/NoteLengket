@@ -102,3 +102,28 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Tidak ditemukan error kompilasi pada pemeriksaan ini. Penyebab tanda merah IDE belum diketahui tanpa pesan dari IDE. Periksa pemuatan Maven dan JDK proyek.
 - Kode Java tidak diubah dalam pemeriksaan ini. Batas penggunaan harian tidak tersedia dari layanan.
 
+# Inisialisasi database (23 Desember 2026)
+
+- Ditambahkan `infrastructure/database/SchemaMigrator.java` (logika JDBC) dan `DatabaseInitializer.java` (dipanggil Spring saat startup). Versi skema dicatat di `PRAGMA user_version`.
+- `application.properties`: foreign key aktif di setiap koneksi, lokasi database `stickydesk.db` (bisa diganti lewat `STICKYDESK_DB`), server hanya mendengarkan di `127.0.0.1`. Lokasi permanen Windows diselaraskan saat integrasi Electron.
+- `SchemaMigratorTest`: 7 tes lulus dengan JDK 25, JUnit 5.9 dan sqlite-jdbc 3.44.1 dari paket Ubuntu, bukan versi di `pom.xml` (3.50.3.0).
+- BELUM diverifikasi: `mvn verify`, kompilasi `DatabaseInitializer`, dan startup Spring. Maven Central diblokir di sesi ini.
+- Berikutnya: jalankan `mvn -B -f src/backend/pom.xml clean verify`, lalu tahap 2.
+
+## Temuan untuk tahap 2 (dari membaca kode, belum diuji)
+
+- Belum ada endpoint daftar catatan terhapus, restore, dan hapus permanen.
+- Data tidak ditemukan atau input salah belum dipetakan ke 404/400.
+- `calculateCompletion` tidak pernah dipanggil, jadi status checklist belum sinkron di backend.
+- DTO tidak dipakai; tipe `deadlineTime` salah (`LocalDate`) dan ada salah ketik `deadLineTime`.
+- Beda dengan frontend: tipe `text/todo` vs `TEXT/TODO`, field event `notes` vs `description`, `alwaysOnTop` belum ada di skema (perlu migrasi V2), format waktu `createdAt/updatedAt` tanpa zona.
+- Belum ada pengaturan CORS untuk halaman Electron `file://`.
+
+# Tahap 2: REST API (23 Desember 2026)
+
+- Tahap 1 sudah diverifikasi pengguna di Windows: build sukses, startup Spring, POST/GET catatan, data bertahan setelah restart.
+- Endpoint Notes: `GET /api/notes`, `GET /api/notes/deleted`, `GET|DELETE /api/notes/{id}`, `POST|PUT /api/notes`, `POST /api/notes/{id}/restore`, `DELETE /api/notes/{id}/permanent` (hanya untuk catatan di Deleted).
+- Endpoint Calendar: `GET /api/events?start&end`, `POST|PUT /api/events`, `DELETE /api/events/{id}`.
+- Hapus membalas 204; tidak ditemukan 404; input salah 400. Status checklist dihitung saat dibuat atau saat item berubah.
+- Tes baru: `NoteServiceTest` dan `ApiTest`. BELUM dijalankan dengan Maven. Jalankan `clean verify`.
+- Belum dikerjakan: pemetaan tipe/field frontend, `alwaysOnTop` (migrasi V2), format zona waktu, CORS, DTO yang belum dipakai.

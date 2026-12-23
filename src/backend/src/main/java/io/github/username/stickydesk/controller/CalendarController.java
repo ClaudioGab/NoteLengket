@@ -3,6 +3,8 @@ package io.github.username.stickydesk.controller;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
+
 import org.springframework.web.bind.annotation.*;
 
 import io.github.username.stickydesk.domain.model.CalendarEvent;
@@ -23,8 +25,8 @@ public class CalendarController {
     }
 
     @PostMapping
-    public CalendarEvent createEvent(@RequestBody CalendarEvent event){
-        return service.createEvent(event);
+    public ResponseEntity<CalendarEvent> createEvent(@RequestBody CalendarEvent event){
+        return ResponseEntity.status(201).body(service.createEvent(event));
     }
 
     @PutMapping
@@ -33,7 +35,8 @@ public class CalendarController {
     }
 
     @DeleteMapping("/{id}")
-    public boolean deleteEvent(@PathVariable String id){
-        return service.deleteEvent(id);
+    public ResponseEntity<Void> deleteEvent(@PathVariable String id){
+        service.deleteEvent(id);
+        return ResponseEntity.noContent().build();
     }
 }

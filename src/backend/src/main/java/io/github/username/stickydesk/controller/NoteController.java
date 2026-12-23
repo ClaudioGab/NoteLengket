@@ -24,6 +24,11 @@ public class NoteController {
         return service.getAllNotes();
     }
 
+    @GetMapping("/deleted")
+    public List<Note> getDeletedNotes() {
+        return service.getDeletedNotes();
+    }
+
     @GetMapping("/{id}")
     public Note getNoteById(@PathVariable String id) {
         return service.getNoteById(id);
@@ -46,7 +51,19 @@ public class NoteController {
     }
 
     @DeleteMapping("/{id}")
-    public boolean deleteNote(@PathVariable String id) {
-        return service.deleteNote(id);
+    public ResponseEntity<Void> deleteNote(@PathVariable String id) {
+        service.deleteNote(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/restore")
+    public Note restoreNote(@PathVariable String id) {
+        return service.restoreNote(id);
+    }
+
+    @DeleteMapping("/{id}/permanent")
+    public ResponseEntity<Void> deletePermanently(@PathVariable String id) {
+        service.deletePermanently(id);
+        return ResponseEntity.noContent().build();
     }
 }

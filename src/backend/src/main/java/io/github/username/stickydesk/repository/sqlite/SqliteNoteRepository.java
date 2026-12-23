@@ -45,6 +45,15 @@ public class SqliteNoteRepository implements NoteRepository {
     }
 
     @Override
+    public List<Note> findDeleted() {
+        List<Note> notes = jdbc.query(
+                SELECT_NOTE + " WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC, id",
+                this::mapNote);
+        notes.forEach(this::loadItems);
+        return notes;
+    }
+
+    @Override
     public Optional<Note> findById(String id) {
         Optional<Note> note = jdbc.query(
                 SELECT_NOTE + " WHERE id = ?", this::mapNote, id)
