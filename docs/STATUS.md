@@ -88,3 +88,17 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Berikutnya lengkapi repository Notes dan konfigurasi inisialisasi database, lalu uji startup dan API.
 - Layanan penggunaan hanya melaporkan jendela 30 hari. Sisa batas harian tidak tersedia.
 
+# Repository Notes selesai
+
+- `repository/sqlite/SqliteNoteRepository.java` mengimplementasikan CRUD, checklist, soft delete, restore, dan penghapusan permanen. Model `Note` dan `ChecklistItem` dilengkapi getter/setter.
+- `mvn -o -B -f src/backend/pom.xml clean verify` berhasil. Lima tes repository Notes dan Calendar lulus menggunakan SQLite dalam memori. Tes rollback Notes menggunakan transaksi eksplisit.
+- Prompt lanjutan tersedia di `docs/NEXT_STEPS_PROMPT.md`.
+- Berikutnya inisialisasi skema database aplikasi yang aman saat restart, uji startup dan REST API, lalu integrasikan frontend. Startup Spring dan integrasi frontend belum diuji.
+- Batas penggunaan harian tidak tersedia dari layanan.
+
+# Pemeriksaan tanda merah SqliteNoteRepository
+
+- Maven lokal dengan JDK 25 berhasil menjalankan `clean verify` dan kelima tes repository lulus.
+- Tidak ditemukan error kompilasi pada pemeriksaan ini. Penyebab tanda merah IDE belum diketahui tanpa pesan dari IDE. Periksa pemuatan Maven dan JDK proyek.
+- Kode Java tidak diubah dalam pemeriksaan ini. Batas penggunaan harian tidak tersedia dari layanan.
+
