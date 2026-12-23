@@ -171,6 +171,8 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Batas penggunaan harian tidak tersedia dari layanan.
 # Publikasi integrasi dan installer
 
+- Integrasi digabungkan ke `main` melalui commit `abcee25` dan berhasil dikirim ke `origin/main`. Catatan serah terima ini diperbarui setelah publikasi.
+
 - Perubahan lokal pada `feature/frontend-api` mencakup integrasi frontend, lifecycle backend, runtime Java, dan konfigurasi installer Windows.
 - Build installer berhasil dengan 18 tes Maven dan tes penyimpanan ulang menggunakan runtime paket. Instalasi langsung belum diuji. Installer hasil build berada di `src/frontend/dist/StickyDesk-Setup.exe` dan tidak disimpan di Git.
 - Cabang `origin/main` sudah mencakup perubahan sampai fitur always-on-top. Berikutnya gabungkan integrasi dan installer ke `main`, lalu uji instalasi pada profil terpisah.
