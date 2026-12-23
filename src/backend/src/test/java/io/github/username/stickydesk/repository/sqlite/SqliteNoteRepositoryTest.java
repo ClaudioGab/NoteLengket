@@ -27,7 +27,8 @@ class SqliteNoteRepositoryTest {
     void setUp() {
         dataSource = new SingleConnectionDataSource("jdbc:sqlite::memory:", true);
         new ResourceDatabasePopulator(
-                new ClassPathResource("db/migration/V1__initial_schema.sql"))
+                new ClassPathResource("db/migration/V1__initial_schema.sql"),
+                new ClassPathResource("db/migration/V2__always_on_top.sql"))
                 .execute(dataSource);
         repository = new SqliteNoteRepository(new JdbcTemplate(dataSource));
     }
@@ -44,10 +45,12 @@ class SqliteNoteRepositoryTest {
         note.setTitle("Belajar SQL");
         note.setDeadline(LocalDate.of(2026, 12, 24));
         note.setDeadlineTime(LocalTime.of(14, 30));
+        note.setAlwaysOnTop(true);
 
         Note saved = repository.save(note);
         assertNotNull(saved.getId());
         assertNotNull(saved.getCreatedAt());
+        assertTrue(saved.isAlwaysOnTop());
         assertEquals(LocalTime.of(14, 30), saved.getDeadlineTime());
         assertEquals(1, repository.findAll().size());
 

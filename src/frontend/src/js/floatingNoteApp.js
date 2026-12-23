@@ -117,6 +117,7 @@
       }
 
       pinBtn.classList.toggle('is-pinned', Boolean(note.alwaysOnTop));
+      pinBtn.setAttribute('aria-pressed', String(Boolean(note.alwaysOnTop)));
       pinBtn.title = note.alwaysOnTop ? 'Always on Top: ON' : 'Always on Top: OFF';
       completeBtn.title = note.completed ? 'Mark as Undone' : 'Mark as Completed';
 

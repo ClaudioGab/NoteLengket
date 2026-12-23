@@ -12,6 +12,7 @@ public class Note {
     private String type;
     private String color;
     private boolean completed;
+    private boolean alwaysOnTop;
     private LocalDate deadline;
     private LocalTime deadlineTime;
     private List<ChecklistItem> items;
@@ -31,6 +32,8 @@ public class Note {
     public void setColor(String color) { this.color = color; }
     public boolean isCompleted() { return completed; }
     public void setCompleted(boolean completed) { this.completed = completed; }
+    public boolean isAlwaysOnTop() { return alwaysOnTop; }
+    public void setAlwaysOnTop(boolean alwaysOnTop) { this.alwaysOnTop = alwaysOnTop; }
     public LocalDate getDeadline() { return deadline; }
     public void setDeadline(LocalDate deadline) { this.deadline = deadline; }
     public LocalTime getDeadlineTime() { return deadlineTime; }

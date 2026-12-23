@@ -25,7 +25,7 @@ public class SqliteNoteRepository implements NoteRepository {
 
     private static final String SELECT_NOTE = """
             SELECT id, title, content, type, color, completed, deadline,
-                   deadline_time, created_at, updated_at, deleted_at
+                   deadline_time, created_at, updated_at, deleted_at, always_on_top
             FROM notes
             """;
 
@@ -76,13 +76,13 @@ public class SqliteNoteRepository implements NoteRepository {
         jdbc.update("""
                 INSERT INTO notes
                     (id, title, content, type, color, completed, deadline,
-                     deadline_time, created_at, updated_at, deleted_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                     deadline_time, created_at, updated_at, deleted_at, always_on_top)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
                 """,
                 note.getId(), note.getTitle(), note.getContent(), note.getType(),
                 note.getColor(), note.isCompleted() ? 1 : 0,
                 dateText(note.getDeadline()), timeText(note.getDeadlineTime()),
-                now.toString(), now.toString());
+                now.toString(), now.toString(), note.isAlwaysOnTop() ? 1 : 0);
         saveItems(note);
         return findById(note.getId()).orElseThrow();
     }
@@ -97,13 +97,13 @@ public class SqliteNoteRepository implements NoteRepository {
         int changed = jdbc.update("""
                 UPDATE notes
                 SET title = ?, content = ?, type = ?, color = ?, completed = ?,
-                    deadline = ?, deadline_time = ?, updated_at = ?
+                    deadline = ?, deadline_time = ?, updated_at = ?, always_on_top = ?
                 WHERE id = ? AND deleted_at IS NULL
                 """,
                 note.getTitle(), note.getContent(), note.getType(), note.getColor(),
                 note.isCompleted() ? 1 : 0, dateText(note.getDeadline()),
                 timeText(note.getDeadlineTime()), LocalDateTime.now().toString(),
-                note.getId());
+                note.isAlwaysOnTop() ? 1 : 0, note.getId());
         if (changed == 0) {
             throw new NoSuchElementException("Active note not found: " + note.getId());
         }
@@ -199,6 +199,7 @@ public class SqliteNoteRepository implements NoteRepository {
         note.setType(row.getString("type"));
         note.setColor(row.getString("color"));
         note.setCompleted(row.getInt("completed") != 0);
+        note.setAlwaysOnTop(row.getInt("always_on_top") != 0);
         String deadline = row.getString("deadline");
         String time = row.getString("deadline_time");
         note.setDeadline(deadline == null ? null : LocalDate.parse(deadline));

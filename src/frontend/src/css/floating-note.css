@@ -84,9 +84,21 @@ body {
   color: var(--float-ink);
 }
 
-.float-icon-btn.is-pinned {
-  background-color: var(--float-surface);
-  color: var(--float-ink);
+/* Pin mati: garis luar dan miring. Pin aktif: tegak, terisi, di tombol berwarna pekat. */
+#float-pin-btn svg {
+  transform: rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+.float-icon-btn.is-pinned,
+.float-icon-btn.is-pinned:hover {
+  background-color: var(--float-ink);
+  color: var(--float-bg, var(--note-yellow));
+}
+
+#float-pin-btn.is-pinned svg {
+  transform: none;
+  fill: currentColor;
 }
 
 .float-icon-btn svg {
