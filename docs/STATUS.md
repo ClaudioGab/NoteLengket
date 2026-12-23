@@ -38,3 +38,53 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - Plugin Spring Boot repackage dihapus karena backend masih berupa kerangka tanpa main class; plugin tersebut tidak diperlukan untuk verifikasi Maven saat ini.
 - Verifikasi `mvn -B -f src/backend/pom.xml verify` berhasil pada 22 Desember 2026. Tidak ada tes dinonaktifkan, assertion dilonggarkan, atau langkah CI dilewati.
 
+## Penyelarasan struktur lokal
+
+- `main` lokal sebelumnya tertinggal empat commit dari `origin/main`. Fast-forward berhasil dan kedua referensi kini menunjuk commit yang sama.
+- File Java lokal dari `src/main/java` dipindahkan ke `src/backend/src/main/java`. Kelas `Note`, `CalendarEvent`, dan `ChecklistItem` ditempatkan di paket `domain.model` dengan deklarasi paket yang sesuai.
+- `Notes.txt` tetap dipertahankan sebagai file lokal. `src/frontend/node_modules/` diabaikan oleh Git sesuai `.gitignore` terbaru.
+- Pemeriksaan status dan lokasi berkas sudah dilakukan. Build dan pengujian belum dijalankan untuk perubahan lokal ini.
+- Selanjutnya, tinjau kelas Java lokal dan `Notes.txt`, lalu commit file yang ingin dibagikan di branch kerja. Periksa juga konfigurasi Java dan modul sebelum menjalankan build.
+- Batas harian penggunaan Codex tidak tersedia. Layanan hanya melaporkan jendela 30 hari.
+
+# Pemeriksaan rancangan backend
+
+- Struktur dan isi berkas backend diperiksa. Class model dan entry point sudah ada, sedangkan controller dan service masih berupa kerangka.
+- `module-info.java` dan dependency JavaFX masih ada. Rancangan yang dibahas menggunakan Spring Boot dengan pemindaian package dari `io.github.username.stickydesk`.
+- Pemeriksaan ini belum menjalankan build atau mengubah kode backend.
+- Langkah berikutnya adalah menyepakati struktur, lalu menyiapkan konfigurasi dan alur Notes secara bertahap.
+
+# Pemeriksaan import NoteRepository
+
+- `src/backend/src/main/java/io/github/username/stickydesk/repository/sqlite/NoteRepository.java` belum memiliki deklarasi package. Import `java.util.List` dan `java.util.Optional` sudah benar.
+- Perbaikan yang disarankan adalah menambahkan package `io.github.username.stickydesk.repository.sqlite` sesuai lokasi file, atau memindahkan interface ke `repository/` dan memakai package tersebut.
+- `CalendarRepository.java` di folder yang sama juga belum memiliki deklarasi package. Kode Java belum diubah dan build belum dijalankan.
+- Batas harian tidak tersedia dari layanan penggunaan.
+
+# Perbaikan kompilasi Spring Boot
+
+- Menghapus konfigurasi JavaFX dan `module-info.java` lama dari backend, menambahkan plugin Spring Boot, serta mengaktifkan pemindaian package aplikasi.
+- Menambahkan anotasi service Notes, melengkapi field waktu di `Note.java`, dan memperbaiki deklarasi package DTO.
+- Verifikasi lokal dengan JDK 25 dan Maven bawaan NetBeans berhasil melalui `clean verify`. JAR berhasil dikemas. Belum ada pengujian otomatis fitur atau verifikasi startup aplikasi.
+- Berikutnya, implementasikan repository SQLite untuk menyediakan implementasi `NoteRepository` bagi Spring, lalu siapkan konfigurasi database dan uji startup.
+- Layanan penggunaan hanya melaporkan jendela 30 hari. Sisa batas harian tidak tersedia.
+
+# Ringkasan kondisi backend terbaru
+
+- Pemeriksaan `clean verify` lokal dengan JDK 25 dan Maven NetBeans menghasilkan BUILD SUCCESS. Tidak ada tes fitur di `src/backend/src/test/java` yang ditemukan.
+- Controller dan service Notes/Calendar sudah memiliki alur dasar. Repository masih berupa interface, belum ada implementasi JDBC SQLite.
+- `application.properties` sudah berisi URL SQLite. Skema di `db/migration/V1__initial_schema.sql` belum memiliki mekanisme migrasi yang terhubung.
+- DTO waktu deadline masih memakai `LocalDate` di beberapa file. Gunakan `LocalTime` untuk jam. Model masih membutuhkan akses data untuk pemetaan dan JSON.
+- POM saat pemeriksaan masih mencantumkan JavaFX dan belum mendeklarasikan plugin Spring Boot untuk JAR executable.
+- Startup dan integrasi frontend belum diuji. Langkah berikutnya adalah menyiapkan inisialisasi skema dan implementasi repository Notes, lalu menguji alur simpan/baca.
+- Batas harian penggunaan tidak tersedia dari layanan.
+
+# Sinkronisasi POM dan repository Calendar
+
+- Menghapus dependency JavaFX dari `src/backend/pom.xml` dan menambahkan plugin packaging Spring Boot.
+- Menambahkan getter/setter `CalendarEvent` dan implementasi JDBC `repository/sqlite/SqliteCalendarRepository.java` sesuai interface di package `repository`.
+- Dua tes repository dengan SQLite dalam memori berhasil. `mvn -B -f src/backend/pom.xml clean verify` menghasilkan BUILD SUCCESS.
+- Inisialisasi skema untuk database aplikasi dan startup Spring belum diverifikasi. Implementasi `NoteRepository` masih perlu diselesaikan agar service Notes dapat dibuat Spring.
+- Berikutnya lengkapi repository Notes dan konfigurasi inisialisasi database, lalu uji startup dan API.
+- Layanan penggunaan hanya melaporkan jendela 30 hari. Sisa batas harian tidak tersedia.
+
