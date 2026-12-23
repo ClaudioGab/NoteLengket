@@ -2,6 +2,7 @@ package io.github.username.stickydesk.service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 
@@ -21,7 +22,7 @@ public class CalendarService {
     }
 
     public CalendarEvent getEventById(String id){
-        return repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Can't find this Event"));
+        return repository.findById(id).orElseThrow(() -> new NoSuchElementException("Event not found: " + id));
     }
 
     public CalendarEvent createEvent(CalendarEvent event){
@@ -32,7 +33,9 @@ public class CalendarService {
         return repository.update(event);
     }
 
-    public boolean deleteEvent(String id){
-        return repository.delete(id);
+    public void deleteEvent(String id){
+        if (!repository.delete(id)) {
+            throw new NoSuchElementException("Event not found: " + id);
+        }
     }
 }

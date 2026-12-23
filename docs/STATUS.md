@@ -118,3 +118,12 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - DTO tidak dipakai; tipe `deadlineTime` salah (`LocalDate`) dan ada salah ketik `deadLineTime`.
 - Beda dengan frontend: tipe `text/todo` vs `TEXT/TODO`, field event `notes` vs `description`, `alwaysOnTop` belum ada di skema (perlu migrasi V2), format waktu `createdAt/updatedAt` tanpa zona.
 - Belum ada pengaturan CORS untuk halaman Electron `file://`.
+
+# Tahap 2: REST API (23 Desember 2026)
+
+- Tahap 1 sudah diverifikasi pengguna di Windows: build sukses, startup Spring, POST/GET catatan, data bertahan setelah restart.
+- Endpoint Notes: `GET /api/notes`, `GET /api/notes/deleted`, `GET|DELETE /api/notes/{id}`, `POST|PUT /api/notes`, `POST /api/notes/{id}/restore`, `DELETE /api/notes/{id}/permanent` (hanya untuk catatan di Deleted).
+- Endpoint Calendar: `GET /api/events?start&end`, `POST|PUT /api/events`, `DELETE /api/events/{id}`.
+- Hapus membalas 204; tidak ditemukan 404; input salah 400. Status checklist dihitung saat dibuat atau saat item berubah.
+- Tes baru: `NoteServiceTest` dan `ApiTest`. BELUM dijalankan dengan Maven. Jalankan `clean verify`.
+- Belum dikerjakan: pemetaan tipe/field frontend, `alwaysOnTop` (migrasi V2), format zona waktu, CORS, DTO yang belum dipakai.

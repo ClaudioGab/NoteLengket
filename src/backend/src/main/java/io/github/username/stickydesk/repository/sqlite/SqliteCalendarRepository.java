@@ -104,7 +104,9 @@ public class SqliteCalendarRepository implements CalendarRepository {
 
     private void prepareEvent(CalendarEvent event) {
         Objects.requireNonNull(event, "event");
-        Objects.requireNonNull(event.getDate(), "date");
+        if (event.getDate() == null) {
+            throw new IllegalArgumentException("Event date is required");
+        }
         if (event.getTitle() == null || event.getTitle().isBlank()) {
             throw new IllegalArgumentException("Event title is required");
         }
