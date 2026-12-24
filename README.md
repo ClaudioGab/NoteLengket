@@ -60,3 +60,9 @@ npm run dist:win
 ```
 
 Installer tersedia di `src/frontend/dist/StickyDesk-Setup.exe`. Proses ini menjalankan tes backend, membuat runtime Java, lalu mengemas aplikasi untuk Windows x64. Folder build sementara disimpan di `target/windows-build-*`. Installer belum ditandatangani dan masih memakai ikon bawaan Electron.
+
+## Tray dan jalan otomatis
+
+- Menutup jendela tidak mematikan aplikasi. StickyDesk tetap ada di system tray; keluar lewat klik kanan ikon tray lalu **Keluar**.
+- Catatan yang di-pin (Always on Top) muncul lagi saat aplikasi dibuka, pada posisi terakhirnya.
+- Aplikasi terpasang di Windows otomatis berjalan saat login, tanpa jendela utama. Matikan lewat menu tray **Jalankan saat laptop menyala**. Saat `npm start` fitur ini tidak aktif.

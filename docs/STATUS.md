@@ -182,3 +182,12 @@ Tinjau konfigurasi dan implementasi yang ada, jalankan pengujian yang tersedia, 
 - `src/frontend/build/icon.ico` semula berisi PNG. Gambar asli disimpan sebagai `icon.png` dan dikonversi menjadi ICO 256 piksel dengan `scripts/create-windows-icon.ps1`.
 - Build utama gagal karena `dist/win-unpacked/resources/app.asar` terkunci. Build dengan output terpisah berhasil di `src/frontend/dist/icon-build/StickyDesk-Setup.exe` setelah 18 tes Maven lulus.
 - Instalasi langsung belum diuji. Tutup aplikasi dari `dist/win-unpacked` sebelum membangun ulang ke folder `dist` utama.
+
+# Tray, pin saat dibuka, dan jalan otomatis (24 Desember 2026)
+
+- Branch `feature/autostart-tray`: `electron/main.js`, `electron/desktopSettings.js`, `installer.nsh`, `electron-builder.yml`.
+- Tutup jendela tidak mematikan aplikasi; keluar lewat tray. Catatan ber-`alwaysOnTop` dibuka lagi saat start, posisi disimpan di `desktop-settings.json`.
+- Aplikasi terpasang di Windows mendaftar jalan saat login dengan `--hidden`.
+- Diperbaiki: tombol pin dan tutup floating note setelah berpindah lewat "Switch note".
+- Diuji: Electron asli di Linux (Xvfb) dengan backend TIRUAN (start tersembunyi, buka/tutup jendela utama, restart, posisi).
+- BELUM diuji: backend Spring asli, ikon tray dan menunya di Windows, jalan otomatis setelah restart laptop, dan build installer beserta `installer.nsh`.
